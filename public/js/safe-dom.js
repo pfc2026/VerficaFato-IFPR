@@ -70,3 +70,61 @@ export function sanitizeLessonHtml(html) {
   copy(parsed.body, output);
   return output.innerHTML;
 }
+export function confirmAction(message, { title = 'Confirmar ação', confirmLabel = 'Confirmar', cancelLabel = 'Cancelar', variant = 'danger' } = {}) {
+  const bsModal = globalThis.bootstrap?.Modal;
+  if (!bsModal) return Promise.resolve(false);
+  return new Promise(resolve => {
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    let modalEl = document.getElementById('vfConfirmModal');
+    if (!modalEl) {
+      modalEl = element('div', 'modal fade');
+      modalEl.id = 'vfConfirmModal';
+      modalEl.tabIndex = -1;
+      modalEl.setAttribute('aria-labelledby', 'vfConfirmTitle');
+      modalEl.setAttribute('aria-hidden', 'true');
+      const dialog = element('div', 'modal-dialog modal-dialog-centered modal-sm');
+      const content = element('div', 'modal-content glass-card');
+      const header = element('div', 'modal-header border-0 pb-1');
+      const heading = element('h5', 'modal-title h6');
+      heading.id = 'vfConfirmTitle';
+      const closeBtn = element('button', 'btn-close');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('data-bs-dismiss', 'modal');
+      closeBtn.setAttribute('aria-label', 'Fechar');
+      header.append(heading, closeBtn);
+      const body = element('div', 'modal-body pt-1 pb-2 small');
+      body.id = 'vfConfirmMessage';
+      const footer = element('div', 'modal-footer border-0 pt-2');
+      const cancelBtn = element('button', 'btn btn-secondary btn-sm');
+      cancelBtn.type = 'button';
+      cancelBtn.id = 'vfConfirmCancelBtn';
+      cancelBtn.setAttribute('data-bs-dismiss', 'modal');
+      const confirmBtn = element('button', 'btn btn-sm');
+      confirmBtn.type = 'button';
+      confirmBtn.id = 'vfConfirmOkBtn';
+      footer.append(cancelBtn, confirmBtn);
+      content.append(header, body, footer);
+      dialog.append(content);
+      modalEl.append(dialog);
+      document.body.append(modalEl);
+    }
+    modalEl.querySelector('#vfConfirmTitle').textContent = title;
+    modalEl.querySelector('#vfConfirmMessage').textContent = message;
+    const cancelBtn = modalEl.querySelector('#vfConfirmCancelBtn');
+    const confirmBtn = modalEl.querySelector('#vfConfirmOkBtn');
+    cancelBtn.textContent = cancelLabel;
+    confirmBtn.textContent = confirmLabel;
+    confirmBtn.className = 'btn btn-sm ' + (variant === 'primary' ? 'btn-verify' : 'btn-danger');
+    const instance = bsModal.getOrCreateInstance(modalEl);
+    const onConfirm = () => { finish(true); instance.hide(); };
+    const onHidden = () => finish(false);
+    confirmBtn.addEventListener('click', onConfirm, { once: true });
+    modalEl.addEventListener('hidden.bs.modal', onHidden, { once: true });
+    instance.show();
+  });
+}

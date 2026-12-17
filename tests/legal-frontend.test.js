@@ -13,7 +13,7 @@ function reference(overrides={}) {
     consequencias:'As consequências dependem da conduta e das circunstâncias apuradas.',
     situacao_juridica:'Investigação',ressalvas:'A investigação não comprova a prática de crime.',
     fonte_oficial:'https://www2.camara.leg.br/legin/fed/declei/1940-1949/decreto-lei-2848-7-dezembro-1940-412868-publicacaooriginal-1-pe.html',
-    verificada:true,verificado_em:'2026-11-11',revisar_ate:'2026-12-11',...overrides
+    verificada:true,verificado_em:'2026-12-17',revisar_ate:'2027-01-16',...overrides
   };
 }
 function browser(t) {
@@ -46,7 +46,7 @@ test('referência verificada exibe artigo, relação, situação, ressalva e fon
   assert.match(section.querySelector('h6').textContent,/Contexto Jurídico/);
   assert.ok(section.querySelector('.fa-scale-balanced[aria-hidden="true"]'));
   assert.ok(section.querySelector('.legal-reference[open]'));
-  for(const value of [ref.lei,'Art. 317','Acontecimento noticiado',ref.explicacao,ref.relacao_com_noticia,ref.consequencias,ref.situacao_juridica,ref.ressalvas,ref.trecho_noticia,'11/11/2026']) assert.ok(section.textContent.includes(value),value);
+  for(const value of [ref.lei,'Art. 317','Acontecimento noticiado',ref.explicacao,ref.relacao_com_noticia,ref.consequencias,ref.situacao_juridica,ref.ressalvas,ref.trecho_noticia,'17/12/2026']) assert.ok(section.textContent.includes(value),value);
   const source=section.querySelector('.legal-official-source');
   assert.equal(source.href,ref.fonte_oficial);
   assert.equal(source.target,'_blank');

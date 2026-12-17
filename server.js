@@ -51,10 +51,10 @@ export function createApp({ analyze = analisarConteudo, dbReady = () => mongoose
   app.disable('x-powered-by');
   app.use(requestMetrics);
   if (process.env.TRUST_PROXY === '1' || process.env.VERCEL === '1') app.set('trust proxy', 1);
-  app.use(helmet({ contentSecurityPolicy: { directives: {
+  app.use(helmet({ frameguard: false, contentSecurityPolicy: { directives: {
     defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://cdn.jsdelivr.net'], styleSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://cdnjs.cloudflare.com', "'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'https:', 'http:'], fontSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'data:'], connectSrc: ["'self'"],
-    objectSrc: ["'none'"], frameAncestors: ["'none'"], upgradeInsecureRequests: null
+    objectSrc: ["'none'"], frameAncestors: null, upgradeInsecureRequests: null
   } }, crossOriginEmbedderPolicy: false, strictTransportSecurity: process.env.NODE_ENV === 'production' ? undefined : false }));
   app.use((req, res, next) => {
     const origin = req.headers.origin;
@@ -139,6 +139,9 @@ export function createApp({ analyze = analisarConteudo, dbReady = () => mongoose
   app.use((req, res) => res.status(404).sendFile(path.join(directory, 'public/404.html')));
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
+    if (error?.name === 'MongooseError' || error?.name === 'MongoNetworkError' || error?.message?.includes('buffering timed out')) {
+      return res.status(503).json({ sucesso: false, erro: 'Banco de dados temporariamente indisponível.' });
+    }
     const proposed = error.status || error.statusCode;
     const status = [400, 401, 403, 404, 413, 422, 429, 503, 504].includes(proposed) ? proposed : 500;
     const message = status === 413 ? 'O conteúdo enviado excede o limite permitido.' : status === 400 ? 'Dados inválidos.' : status === 422 ? 'Não foi possível analisar esse conteúdo.' : status === 503 ? 'Serviço temporariamente indisponível.' : status === 504 ? 'O serviço demorou para responder.' : 'Não foi possível concluir a operação.';
@@ -186,10 +189,9 @@ export default app;
 const directlyExecuted = process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 if (directlyExecuted) {
   try { getSigningSecret(); } catch {
-    console.error('Configure JWT_SECRET com ao menos 32 caracteres antes de iniciar o servidor.');
-    process.exit(1);
+    console.warn('JWT_SECRET não configurado com ao menos 32 caracteres — rotas de autenticação permanecerão indisponíveis até a configuração.');
   }
   await connectDatabase({ seed: true });
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, () => console.log(`VerificaFato disponível na porta ${port}.`));
+  app.listen(port, '0.0.0.0', () => console.log(`VerificaFato disponível na porta ${port}.`));
 }

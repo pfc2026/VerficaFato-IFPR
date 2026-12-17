@@ -1,6 +1,6 @@
 // Conteúdo editorial local: as aulas continuam acessíveis sem conexão com o banco.
 const editorial = {
-  atualizadoEm: '2026-10-27',
+  atualizadoEm: '2026-12-17',
   autoria: 'VerificaFato · material educativo',
   ativo: true
 };

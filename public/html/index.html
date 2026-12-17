@@ -38,6 +38,7 @@
                 <a href="#inicio" class="nav-link">Verificar</a>
                 <a href="#aprender" class="nav-link">Aprender</a>
                 <a href="#desafio" class="nav-link">Quiz</a>
+                <a href="#como-funciona" class="nav-link">Metodologia</a>
             </nav>
             <div id="theme-toggle-container" class="theme-toggle-inline"></div>
         </div>
@@ -46,7 +47,7 @@
         <section class="hero-section" aria-labelledby="heroTitle">
             <div class="container hero-shell">
                 <div class="hero-content">
-                    <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Educação midiática para o dia a dia</p>
+                    <p class="eyebrow">Educação midiática para o dia a dia</p>
                     <h1 id="heroTitle">Verifique antes de <span>compartilhar.</span></h1>
                     <p class="tagline">Uma pausa faz diferença. Investigue uma informação e aprenda a encontrar fontes, conferir o contexto e fazer boas perguntas.</p>
                     <div class="hero-metrics" aria-label="Recursos disponíveis">
@@ -66,8 +67,20 @@
                             <div class="field-block field-block-large">
                                 <label for="newsText">Cole uma mensagem, afirmação ou link</label>
                                 <textarea class="form-control search-box" id="newsText" rows="5" aria-describedby="inputHelp charCounter" placeholder="Recebeu algo e ficou na dúvida? Cole aqui o conteúdo que você quer investigar." maxlength="20000"></textarea>
-                                <small class="char-counter" id="charCounter">0 / 20.000</small>
+                                <div class="textarea-meta">
+                                    <span class="shortcut-hint">Ctrl+Enter para verificar</span>
+                                    <div class="textarea-meta-actions">
+                                        <button type="button" class="btn-clear-input" id="clearInputBtn" hidden><i class="fas fa-xmark me-1" aria-hidden="true"></i>Limpar</button>
+                                        <small class="char-counter" id="charCounter">0 / 20.000</small>
+                                    </div>
+                                </div>
                             </div>
+                        </div>
+                        <div class="verification-examples" aria-label="Exemplos rápidos para testar">
+                            <span class="examples-label">Testar exemplo:</span>
+                            <button type="button" class="example-btn" data-example="URGENTE! COMPARTILHE ANTES QUE APAGUEM! Descobriram que vão cancelar todas as bolsas estudantis amanhã sem aviso prévio!!!">Boato alarmista</button>
+                            <button type="button" class="example-btn" data-example="A vacina contra a gripe oferecida pelo SUS protege contra as cepas do vírus influenza e é recomendada anualmente para grupos prioritários.">Afirmação factual</button>
+                            <button type="button" class="example-btn" data-example="A Polícia Federal investiga um servidor público por suspeita de corrupção passiva e recebimento de propina em contratos municipais; a defesa nega e não há condenação.">Contexto jurídico</button>
                         </div>
                         <button type="submit" class="btn btn-verify w-100" id="submitBtn">
                             <span class="btn-text"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Verificar informação</span>

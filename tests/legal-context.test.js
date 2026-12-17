@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { legalCandidates, legalResponseSchema, validateLegalContext } from '../services/legal-context.js';
 
-const now = new Date('2026-11-11T12:00:00Z');
+const now = new Date('2026-12-17T12:00:00Z');
 const culture = 'O centro cultural anunciou um festival de música gratuito na praça no próximo domingo, com artistas locais.';
 const corruption = 'Um agente público está sendo investigado por possível corrupção passiva, após suspeita de receber propina por contratos municipais.';
 const leak = 'Uma empresa investiga um vazamento de dados pessoais de clientes, incluindo CPF e informações de cadastro, após acesso não autorizado.';
@@ -206,12 +206,12 @@ test('malformed or inapplicable legal output stays absent with strict six-item c
 });
 
 test('review window expires fail-closed and future/unparsable verification dates are not trusted', () => {
-  for (const date of ['2026-11-10T23:59:59Z', '2026-12-11T00:00:00Z', '2030-01-01', 'invalid']) {
+  for (const date of ['2026-12-16T23:59:59Z', '2027-01-16T00:00:00Z', '2030-01-01', 'invalid']) {
     const expiredNow = new Date(date);
     assert.deepEqual(legalCandidates(corruption, { now: expiredNow }), []);
     assert.deepEqual(validate(corruption, [selection(corruption, 'cp-317')], { now: expiredNow }), { aplicavel: false, referencias: [] });
   }
-  assert.ok(legalCandidates(corruption, { now: new Date('2026-12-10T23:59:59Z') }).length);
+  assert.ok(legalCandidates(corruption, { now: new Date('2027-01-15T23:59:59Z') }).length);
 });
 
 test('structured schema includes only reviewed candidate IDs and no model-supplied legal prose or URLs', () => {

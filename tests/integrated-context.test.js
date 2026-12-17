@@ -7,7 +7,7 @@ import { generateExplanation } from '../services/explanation.js';
 import { createApp } from '../server.js';
 import { renderAnalysis } from '../public/js/result-renderer.js';
 
-const now=Date.parse('2026-11-11T12:00:00Z');
+const now=Date.parse('2026-12-17T12:00:00Z');
 const fakeKey='integrated-test-key-never-public';
 const safeFeedback='A notícia apresenta um relato que exige contexto e atribuição às fontes. Sem evidências verificadas suficientes, a análise não permite confirmar a alegação. Consulte os documentos originais.';
 const cultural='A prefeitura divulgou a programação de um festival cultural gratuito no parque municipal.';

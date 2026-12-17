@@ -6,7 +6,7 @@ import { generateExplanation, localSections } from '../services/explanation.js';
 const key='fake-retry-test-key-never-a-real-credential';
 const model='gemini-retry-fixture';
 const news='Um agente público está sendo investigado por possível corrupção passiva, após suspeita de receber propina por contratos municipais.';
-const legalNow=new Date('2026-11-11T12:00:00Z');
+const legalNow=new Date('2026-12-17T12:00:00Z');
 const feedback='A notícia relata uma investigação e apresenta uma hipótese que ainda precisa ser apurada. Confira os documentos originais e a manifestação dos envolvidos antes de compartilhar.';
 const config=extra=>({provider:'gemini',apiKey:key,model,enabled:true,retryDelayMs:0,legalNow,...extra});
 function fixture() {

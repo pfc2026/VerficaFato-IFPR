@@ -11,10 +11,33 @@ const newsTextEl = document.getElementById('newsText');
 const newsLinkEl = document.getElementById('newsLink');
 const charCounterEl = document.getElementById('charCounter');
 const submitBtn = document.getElementById('submitBtn');
-newsTextEl.addEventListener('input', () => {
-  charCounterEl.textContent = newsTextEl.value.length.toLocaleString('pt-BR') + ' / 20.000';
-  charCounterEl.classList.toggle('text-danger', newsTextEl.value.length > MAX_TEXT_LENGTH * 0.9);
+const clearInputBtn = document.getElementById('clearInputBtn');
+function syncInputState() {
+  const length = newsTextEl.value.length;
+  charCounterEl.textContent = length.toLocaleString('pt-BR') + ' / 20.000';
+  charCounterEl.classList.toggle('text-danger', length > MAX_TEXT_LENGTH * 0.9);
+  if (clearInputBtn) clearInputBtn.hidden = length === 0;
+}
+newsTextEl.addEventListener('input', syncInputState);
+newsTextEl.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault();
+    verificationForm.requestSubmit();
+  }
 });
+clearInputBtn?.addEventListener('click', () => {
+  newsTextEl.value = '';
+  syncInputState();
+  newsTextEl.focus();
+});
+document.querySelectorAll('[data-example]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    newsTextEl.value = btn.dataset.example || '';
+    syncInputState();
+    newsTextEl.focus();
+  });
+});
+syncInputState();
 function setLoading(on) {
   submitBtn.disabled = on;
   submitBtn.querySelector('.btn-text').classList.toggle('d-none', on);
@@ -70,6 +93,7 @@ function atualizarNav() {
         <a href="/#inicio" class="nav-link">Verificar</a>
         <a href="/#aprender" class="nav-link">Aprender</a>
         <a href="/#desafio" class="nav-link">Quiz</a>
+        <a href="/#como-funciona" class="nav-link">Metodologia</a>
     `;
 
     if (token && user) {
@@ -78,11 +102,11 @@ function atualizarNav() {
             html += `<a href="/html/Admin.html" class="nav-link fw-bold text-warning">Painel Admin</a>`;
         }
         html += `
-            <a href="#" id="profileBtn" class="nav-link text-success fw-semibold" style="margin-left: 10px;"><i class="fas fa-user-circle me-1"></i>Minha Conta</a>
-            <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i> Sair</a>
+            <a href="#" id="profileBtn" class="nav-link nav-profile-link text-success fw-semibold"><i class="fas fa-user-circle me-1" aria-hidden="true"></i>Minha Conta</a>
+            <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
         `;
     } else {
-        html += `<a href="/html/Login.html" class="nav-link fw-bold text-success"><i class="fas fa-sign-in-alt me-1"></i> Entrar</a>`;
+        html += `<a href="/html/Login.html" class="nav-link fw-bold text-success"><i class="fas fa-sign-in-alt me-1" aria-hidden="true"></i> Entrar</a>`;
     }
 
     nav.innerHTML = html;

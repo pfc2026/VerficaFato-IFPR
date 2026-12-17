@@ -17,7 +17,7 @@
         <p class="information-kicker">Transparência</p>
         <h1>Seus dados e o projeto</h1>
         <p>O VerificaFato IFPR oferece educação midiática e checagem assistida. Esta página descreve o funcionamento da aplicação e os canais dos responsáveis.</p>
-        <p><small>Atualizada em 4 de novembro de 2026.</small></p>
+        <p><small>Atualizada em 17 de dezembro de 2026.</small></p>
         <nav aria-label="Nesta página"><a href="#dados">Dados utilizados</a><a href="#servicos">Serviços externos</a><a href="#responsaveis">Responsáveis e contato</a></nav>
         <section id="dados">
             <h2>Quais dados são utilizados</h2>
@@ -38,7 +38,8 @@
                 <li><strong>Google Fact Check:</strong> recebe termos extraídos da mensagem para pesquisar checagens já publicadas. Esta busca funciona independentemente do comentário por IA.</li>
                 <li><strong>Links enviados:</strong> o servidor acessa o portal indicado para extrair o conteúdo da matéria. O portal recebe essa requisição técnica.</li>
                 <li><strong>IA opcional:</strong> quando habilitada, o provedor configurado (Gemini ou OpenAI) recebe o conteúdo da análise, trechos, indicadores e fontes para elaborar um comentário. Dados da conta e senhas não fazem parte desse envio. O resultado informa se o comentário foi gerado por IA ou se o recurso está desativado.</li>
-                <li><strong>Interface e hospedagem:</strong> arquivos de estilo, ícones e componentes podem ser carregados de jsDelivr e Cloudflare. O site é hospedado na Vercel, e o banco de dados é usado para as contas e consultas salvas.</li>
+                <li><strong>Análise local e catálogo jurídico:</strong> indicadores de linguagem (TensorFlow.js local) e o catálogo revisado de contexto jurídico são processados diretamente no servidor da aplicação, sem envio adicional a terceiros.</li>
+                <li><strong>Interface e hospedagem:</strong> arquivos de estilo, ícones e componentes podem ser carregados de jsDelivr e Cloudflare. O banco de dados é usado apenas para as contas e consultas salvas quando configurado.</li>
             </ul>
             <p>A análise automática é um apoio à investigação. Leia as fontes, confira datas e contexto antes de concluir ou compartilhar.</p>
         </section>

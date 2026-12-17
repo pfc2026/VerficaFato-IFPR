@@ -1,4 +1,4 @@
-﻿import test from 'node:test';
+import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
@@ -277,4 +277,47 @@ test('feedback e indicadores hostis ficam inertes sem executar conteúdo', () =>
   assert.equal(dom.window.pwned,undefined);
   dom.window.close();
 });
+
+test('confirmAction resolve confirmação e cancelamento sem diálogos nativos e 404 aponta para a raiz', async () => {
+  const { dom } = browser();
+  const originalBootstrap = globalThis.bootstrap;
+  const instances = new WeakMap();
+  globalThis.bootstrap = {
+    Modal: {
+      getOrCreateInstance(el) {
+        if (!instances.has(el)) {
+          instances.set(el, {
+            show() {},
+            hide() { el.dispatchEvent(new dom.window.Event('hidden.bs.modal')); }
+          });
+        }
+        return instances.get(el);
+      }
+    }
+  };
+  try {
+    const { confirmAction } = await import('../public/js/safe-dom.js');
+    const pendingConfirm = confirmAction('Confirmar exclusão?', { title: 'Excluir', confirmLabel: 'Sim' });
+    document.getElementById('vfConfirmOkBtn').click();
+    assert.equal(await pendingConfirm, true);
+
+    const pendingCancel = confirmAction('Cancelar ação?');
+    document.getElementById('vfConfirmModal').dispatchEvent(new dom.window.Event('hidden.bs.modal'));
+    assert.equal(await pendingCancel, false);
+  } finally {
+    globalThis.bootstrap = originalBootstrap;
+    dom.window.close();
+  }
+
+  const page404 = await readFile(new URL('../public/404.html', import.meta.url), 'utf8');
+  assert.match(page404, /href="\/"/);
+  assert.doesNotMatch(page404, /href="index\.html"/);
+
+  const indexHtml = await readFile(new URL('../public/html/index.html', import.meta.url), 'utf8');
+  const homeDom = new JSDOM(indexHtml);
+  assert.equal(homeDom.window.document.querySelectorAll('[data-example]').length, 3);
+  assert.ok(homeDom.window.document.getElementById('clearInputBtn'));
+  homeDom.window.close();
+});
+
 

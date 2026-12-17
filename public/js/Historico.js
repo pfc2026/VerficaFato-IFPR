@@ -1,5 +1,5 @@
-import { element, button, showNotice, getStoredUser } from './safe-dom.js';
-import { renderHistoryAnalysis, resultBadge } from './result-renderer.js';
+import { element, button, showNotice, getStoredUser, confirmAction } from './safe-dom.js';
+import { renderHistoryAnalysis, resultBadge, resultLabel } from './result-renderer.js';
 import { shareSite } from './share.js';
 import { mostrarModalPerfil } from './account.js';
 const showAlert = showNotice;
@@ -23,8 +23,8 @@ function atualizarNav() {
       html += `<a href="/html/Admin.html" class="nav-link fw-bold text-warning">Painel Admin</a>`;
     }
     html += `
-      <a href="#" id="profileBtn" class="nav-link text-success fw-semibold" style="margin-left: 10px;"><i class="fas fa-user-circle me-1"></i>Minha Conta</a>
-      <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i> Sair</a>
+      <a href="#" id="profileBtn" class="nav-link text-success fw-semibold"><i class="fas fa-user-circle me-1" aria-hidden="true"></i>Minha Conta</a>
+      <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
     `;
   } else {
     html += `<a href="/html/Login.html" class="nav-link fw-bold text-success"><i class="fas fa-sign-in-alt me-1"></i> Entrar</a>`;
@@ -53,11 +53,20 @@ function atualizarNav() {
 }
 
 
+function filteredItems() {
+  const term = (document.getElementById('historicoFilter')?.value || '').trim().toLowerCase();
+  if (!term) return itemsHistorico;
+  return itemsHistorico.filter(item => {
+    const content = String(item.texto || item.link || '').toLowerCase();
+    const label = resultLabel(item).toLowerCase();
+    return content.includes(term) || label.includes(term);
+  });
+}
 function pintarHistorico(itens) {
   const container = document.getElementById('historico-list');
   if (!container) return;
   container.replaceChildren();
-  if (!itens.length) {
+  if (!itemsHistorico.length) {
     const empty = element('div', 'text-center py-5');
     empty.append(element('p', 'text-muted', 'Você ainda não realizou nenhuma verificação.'));
     const link = element('a', 'btn btn-verify btn-sm', 'Verificar agora');
@@ -66,14 +75,20 @@ function pintarHistorico(itens) {
     container.append(empty);
     return;
   }
-  itens.forEach((item, index) => {
+  if (!itens.length) {
+    const noMatch = element('p', 'text-center text-muted py-4', 'Nenhuma consulta corresponde ao filtro informado.');
+    container.append(noMatch);
+    return;
+  }
+  itens.forEach(item => {
+    const originalIndex = itemsHistorico.indexOf(item);
     const card = element('article', 'query-item');
     const heading = element('div', 'd-flex justify-content-between align-items-start flex-wrap gap-2 mb-2');
     heading.append(element('span', 'text-muted small', new Date(item.createdAt).toLocaleString('pt-BR')), resultBadge(item));
     const content = String(item.texto || item.link || '');
     card.append(heading, element('p', 'mb-3 fw-semibold', content.slice(0,150) + (content.length > 150 ? '…' : '')));
     const actions = element('div', 'd-flex gap-2 justify-content-end');
-    actions.append(button('Detalhes', 'btn btn-outline-secondary btn-sm', () => verDetalhes(index)), button('Excluir', 'btn btn-sm btn-outline-danger', () => excluirItem(item._id)));
+    actions.append(button('Detalhes', 'btn btn-outline-secondary btn-sm', () => verDetalhes(originalIndex)), button('Excluir', 'btn btn-sm btn-outline-danger', () => excluirItem(item._id)));
     card.append(actions);
     container.append(card);
   });
@@ -88,19 +103,20 @@ function verDetalhes(index) {
   bootstrap.Modal.getOrCreateInstance(document.getElementById('resultsModal')).show();
 }
 async function excluirItem(id) {
-  if (!confirm('Deseja realmente remover esta verificação do seu histórico?')) return;
+  if (!await confirmAction('Deseja realmente remover esta verificação do seu histórico?', { title: 'Excluir verificação', confirmLabel: 'Excluir' })) return;
   try {
     const response = await fetch('/api/historico/' + encodeURIComponent(id), {method:'DELETE',headers:{Authorization:'Bearer ' + getToken()}});
     const data = await response.json();
     if (!response.ok || !data.sucesso) throw new Error(data.erro || 'Não foi possível remover o registro.');
     itemsHistorico = itemsHistorico.filter(item => item._id !== id);
-    pintarHistorico(itemsHistorico);
+    pintarHistorico(filteredItems());
     showNotice('Verificação excluída.', 'success');
   } catch (error) { showNotice(error.message, 'danger'); }
 }
 async function carregarHistorico() {
   if (!getToken()) { window.location.href = '/html/Login.html'; return; }
   atualizarNav();
+  document.getElementById('historicoFilter')?.addEventListener('input', () => pintarHistorico(filteredItems()));
   const container = document.getElementById('historico-list');
   container.replaceChildren(element('p', 'text-center py-5', 'Carregando seu histórico…'));
   try {
@@ -108,7 +124,7 @@ async function carregarHistorico() {
     const data = await response.json();
     if (!response.ok || !data.sucesso) throw new Error(data.erro || 'Não foi possível carregar o histórico.');
     itemsHistorico = Array.isArray(data.itens) ? data.itens : [];
-    pintarHistorico(itemsHistorico);
+    pintarHistorico(filteredItems());
   } catch (error) { container.replaceChildren(element('p', 'text-center text-danger py-5', error.message)); }
 }
 window.addEventListener('vf-account-updated', atualizarNav);

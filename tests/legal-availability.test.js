@@ -11,7 +11,7 @@ const serviceSource = await readFile(path.join(workspace,'services/legal-context
 const catalogSource = await readFile(path.join(workspace,'data/legal-catalog.json'),'utf8');
 const catalog = JSON.parse(catalogSource);
 const news = 'Um agente público está sendo investigado por possível corrupção passiva, após suspeita de receber propina.';
-const now = new Date('2026-11-11T18:00:00Z');
+const now = new Date('2026-12-17T18:00:00Z');
 
 async function isolatedModule(t,asset) {
   await mkdir(artifactRoot,{recursive:true});
@@ -76,17 +76,17 @@ test('exact reviewed asset copied with the service keeps valid legal references 
   const readiness = module.legalCatalogReadiness({now});
   assert.equal(readiness.status,'pronto');
   assert.equal(readiness.referencias,catalog.referencias.length);
-  assert.equal(readiness.verificadoEm,'2026-11-11');
-  assert.equal(readiness.revisarAte,'2026-12-11');
+  assert.equal(readiness.verificadoEm,'2026-12-17');
+  assert.equal(readiness.revisarAte,'2027-01-16');
   assert.ok(module.legalCandidates(news,{now}).some(item => item.id === 'cp-317'));
 });
 
 test('review readiness has fixed inclusive verification and exclusive expiry boundaries',() => {
-  for (const timestamp of ['2026-11-11T00:00:00Z','2026-11-11T18:00:00Z','2026-12-10T23:59:59.999Z']) {
+  for (const timestamp of ['2026-12-17T00:00:00Z','2026-12-17T18:00:00Z','2027-01-15T23:59:59.999Z']) {
     assert.equal(legalCatalogReadiness({now:new Date(timestamp)}).status,'pronto',timestamp);
     assert.ok(legalCandidates(news,{now:new Date(timestamp)}).length > 0,timestamp);
   }
-  for (const timestamp of ['2026-11-10T23:59:59.999Z','2026-12-11T00:00:00Z','2030-01-01T00:00:00Z','invalid']) {
+  for (const timestamp of ['2026-12-16T23:59:59.999Z','2027-01-16T00:00:00Z','2030-01-01T00:00:00Z','invalid']) {
     const readiness = legalCatalogReadiness({now:new Date(timestamp)});
     assert.equal(readiness.status,'revisao_pendente',timestamp);
     assert.equal(readiness.referencias,catalog.referencias.length);
@@ -95,7 +95,7 @@ test('review readiness has fixed inclusive verification and exclusive expiry bou
 });
 
 test('an overlong review window cannot keep the reviewed legal catalog enabled',async t => {
-  const asset = {...catalog,revisar_ate:'2027-01-11'};
+  const asset = {...catalog,revisar_ate:'2027-01-17'};
   const module = await isolatedModule(t,JSON.stringify(asset));
   assert.equal(module.legalCatalogReadiness({now}).status,'revisao_pendente');
   assert.deepEqual(module.legalCandidates(news,{now}),[]);

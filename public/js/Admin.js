@@ -1,4 +1,4 @@
-import { element, button, appendSafeLink, safeWebUrl, sanitizeLessonHtml, showNotice } from './safe-dom.js';
+import { element, button, appendSafeLink, safeWebUrl, sanitizeLessonHtml, showNotice, confirmAction } from './safe-dom.js';
 import { renderHistoryAnalysis, resultBadge } from './result-renderer.js';
 import { mostrarModalPerfil } from './account.js';
 const showAlert = showNotice;
@@ -52,8 +52,8 @@ function atualizarNav() {
       html += `<a href="/html/Admin.html" class="nav-link active fw-bold text-warning">Painel Admin</a>`;
     }
     html += `
-      <a href="#" id="profileBtn" class="nav-link text-success fw-semibold" style="margin-left: 10px;"><i class="fas fa-user-circle me-1"></i>Minha Conta</a>
-      <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt"></i> Sair</a>
+      <a href="#" id="profileBtn" class="nav-link text-success fw-semibold"><i class="fas fa-user-circle me-1" aria-hidden="true"></i>Minha Conta</a>
+      <a href="#" id="logoutBtn" class="nav-link text-danger"><i class="fas fa-sign-out-alt" aria-hidden="true"></i> Sair</a>
     `;
   } else {
     html += `<a href="/html/Login.html" class="nav-link fw-bold text-success"><i class="fas fa-sign-in-alt me-1"></i> Entrar</a>`;
@@ -214,7 +214,7 @@ async function salvarFonte(e) {
 }
 
 async function excluirFonte(id) {
-  if (!confirm('Deseja realmente remover esta fonte permanentemente?')) return;
+  if (!await confirmAction('Deseja realmente remover esta fonte permanentemente?', { title: 'Excluir fonte', confirmLabel: 'Excluir' })) return;
   try {
     await fetchAdmin(`/api/admin/fontes/${encodeURIComponent(id)}`, { method: 'DELETE' });
     showAlert('Fonte excluída.', 'success');
@@ -304,7 +304,7 @@ async function salvarLicao(e) {
 }
 
 async function excluirLicao(id) {
-  if (!confirm('Deseja realmente excluir esta lição?')) return;
+  if (!await confirmAction('Deseja realmente excluir esta lição?', { title: 'Excluir lição', confirmLabel: 'Excluir' })) return;
   try {
     await fetchAdmin(`/api/admin/licoes/${encodeURIComponent(id)}`, { method: 'DELETE' });
     showAlert('Lição removida.', 'success');
@@ -342,7 +342,7 @@ async function alterarAcessoUsuario(id, statusAtual) {
   const confirmMsg = statusAtual 
     ? 'Deseja desativar/banir esta conta? O usuário não conseguirá fazer login.' 
     : 'Deseja reativar esta conta?';
-  if (!confirm(confirmMsg)) return;
+  if (!await confirmAction(confirmMsg, { title: 'Alterar acesso', confirmLabel: statusAtual ? 'Desativar' : 'Reativar', variant: statusAtual ? 'danger' : 'primary' })) return;
 
   try {
     await fetchAdmin(`/api/admin/usuarios/${encodeURIComponent(id)}`, {
@@ -358,7 +358,7 @@ async function alterarAcessoUsuario(id, statusAtual) {
 
 async function alterarRoleUsuario(id, roleAtual) {
   const novaRole = roleAtual === 'admin' ? 'user' : 'admin';
-  if (!confirm(`Confirmar promoção/demissão do usuário para: ${novaRole.toUpperCase()}?`)) return;
+  if (!await confirmAction(`Confirmar alteração de permissão do usuário para: ${novaRole.toUpperCase()}?`, { title: 'Alterar permissão', confirmLabel: 'Confirmar', variant: 'primary' })) return;
 
   try {
     await fetchAdmin(`/api/admin/usuarios/${encodeURIComponent(id)}`, {
@@ -406,7 +406,7 @@ function verDetalhesGlobal(idx) {
 }
 
 async function excluirVerificacao(id) {
-  if (!confirm('Deseja realmente remover esta verificação do registro global? Isso não pode ser desfeito.')) return;
+  if (!await confirmAction('Deseja realmente remover esta verificação do registro global? Isso não pode ser desfeito.', { title: 'Excluir verificação', confirmLabel: 'Excluir' })) return;
   try {
     await fetchAdmin(`/api/admin/verificacoes/${encodeURIComponent(id)}`, { method: 'DELETE' });
     showAlert('Verificação removida com sucesso.', 'success');

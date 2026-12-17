@@ -58,7 +58,7 @@ Cuidados incorporados:
 
 ## Atualização e extensão
 
-A janela inicial vai de 11/11/2026 a **11/12/2026, 00:00 UTC**, no máximo 30 dias. Depois disso, novas análises não apresentam referências desse catálogo até nova conferência. Não existe consulta oficial em tempo real a cada notícia, nem atualização automática de penas ou normas. A análise jornalística permanece funcional quando o catálogo expira.
+A janela atual vai de 17/12/2026 a **16/01/2027, 00:00 UTC**, no máximo 30 dias (após conferência inicial em 11/11/2026). Depois disso, novas análises não apresentam referências desse catálogo até nova conferência. Não existe consulta oficial em tempo real a cada notícia, nem atualização automática de penas ou normas. A análise jornalística permanece funcional quando o catálogo expira.
 
 Para revisar ou ampliar a base:
 
